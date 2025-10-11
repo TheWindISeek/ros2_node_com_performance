@@ -14,6 +14,7 @@
 
 #include <memory>
 #include <thread>
+#include <unistd.h>
 
 #include "rclcpp/rclcpp.hpp"
 #include "ros2_topic_performance/publisher_node.hpp"
@@ -63,6 +64,8 @@ int main(int argc, char * argv[])
   // Force flush of the stdout buffer.
   setvbuf(stdout, NULL, _IONBF, BUFSIZ);
   rclcpp::init(argc, argv);
+ 
+  // printf("composed npub nsub[%u]\n", getpid());
   
   // get some extra parameters
   bool use_intra_process_comms;
@@ -84,6 +87,10 @@ int main(int argc, char * argv[])
     subscriber_num = 1;
   }
   tmp_node.reset();
+
+  printf("composed npub nsub[%u] publisher_num[%d] subscriber_num[%d]\n", getpid(), publisher_num, subscriber_num);
+  printf("use_intra_process_comms[%d] use_dedicated_executors[%d]\n", use_intra_process_comms, use_dedicated_executors);
+
   // create nodes
   std::vector<rclcpp::Node::SharedPtr> nodes;
   for(int i=0; i <publisher_num; i++){

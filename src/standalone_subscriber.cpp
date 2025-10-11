@@ -22,12 +22,16 @@
 #include "ros2_topic_performance/publisher_node.hpp"
 #include "ros2_topic_performance/subscriber_node.hpp"
 
+#include <unistd.h>
+
 using namespace ros2_topic_performance;
 
 int main(int argc, char * argv[])
 {
   // Force flush of the stdout buffer.
   setvbuf(stdout, NULL, _IONBF, BUFSIZ);
+
+  printf("standalone subscriber[%u]\n", getpid());
 
   rclcpp::init(argc, argv);
 

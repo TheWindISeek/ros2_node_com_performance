@@ -14,6 +14,7 @@
 
 #include <memory>
 #include <thread>
+#include <unistd.h>
 
 #include "ros2_topic_performance/publisher_node.hpp"
 #include "ros2_topic_performance/subscriber_node.hpp"
@@ -24,6 +25,8 @@ int main(int argc, char * argv[])
 {
   // Force flush of the stdout buffer.
   setvbuf(stdout, NULL, _IONBF, BUFSIZ);
+
+  printf("standalone publisher[%u]\n", getpid());
 
   rclcpp::init(argc, argv);
 
