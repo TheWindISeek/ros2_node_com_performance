@@ -33,6 +33,9 @@ target_link_libraries(standalone_subscriber topic_nodes)
 add_executable(composed_npub_nsub src/composed_npub_nsub.cpp)
 target_link_libraries(composed_npub_nsub topic_nodes)
 
+add_executable(single_npub_nsub src/single_npub_nsub.cpp)
+target_link_libraries(single_npub_nsub topic_nodes)
+
 
 rclcpp_components_register_nodes(topic_nodes "ros2_topic_performance::PublisherNode")
 rclcpp_components_register_nodes(topic_nodes "ros2_topic_performance::SubscriberNode")
@@ -54,6 +57,7 @@ install(TARGETS
     standalone_publisher
     standalone_subscriber
     composed_npub_nsub
+    single_npub_nsub
   DESTINATION lib/${PROJECT_NAME}
 )
 

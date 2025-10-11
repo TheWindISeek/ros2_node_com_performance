@@ -41,6 +41,13 @@ def launch_composed_nodes(params):
     node_processes = get_process("composed_npub_nsub")
     return node_processes
 
+def launch_single_nodes(params):
+    run_launch_cmd(launch_file="single_npub_nsub.launch.py", params=params)
+    time.sleep(1)
+    node_processes = get_process("single_npub_nsub")
+    return node_processes
+
+
 def performace_test(node_processes, time_sec = 5, enable_ouput = False):
     # do something
     cpu_sum = 0

@@ -50,6 +50,29 @@ PublisherNode::PublisherNode(rclcpp::NodeOptions options)
   publisher_ = create_publisher<geometry_msgs::msg::PolygonStamped>("topic", 10);
   auto period_ms = std::chrono::milliseconds(static_cast<int64_t>(1000.0 / rate_));
   timer_ = create_wall_timer(period_ms, std::bind(&PublisherNode::on_timer, this));
+  
+  // 打印消息大小信息（只在初始化时打印一次）
+  geometry_msgs::msg::PolygonStamped sample_msg;
+  sample_msg.polygon = polygon_;
+  
+  size_t static_size = sizeof(sample_msg);  // 对象静态大小（不含动态数据）
+  size_t point32_size = sizeof(geometry_msgs::msg::Point32);  // 12 bytes
+  size_t points_data_size = polygon_.points.size() * point32_size;
+  size_t total_size = static_size + points_data_size;  // 近似总大小
+  
+  RCLCPP_INFO(this->get_logger(), 
+              "Message size info:");
+  RCLCPP_INFO(this->get_logger(), 
+              "  Object static size: %ld bytes", static_size);
+  RCLCPP_INFO(this->get_logger(), 
+              "  Points: %ld × %ld bytes = %ld bytes (%.2f KB)",
+              polygon_.points.size(), point32_size, points_data_size, points_data_size / 1024.0);
+  RCLCPP_INFO(this->get_logger(), 
+              "  Estimated total: %ld bytes (%.2f KB)",
+              total_size, total_size / 1024.0);
+  RCLCPP_INFO(this->get_logger(), 
+              "  Bandwidth at %d Hz: %.2f KB/s (%.2f MB/s)",
+              rate_, (total_size * rate_) / 1024.0, (total_size * rate_) / 1024.0 / 1024.0);
 }
 
 void PublisherNode::on_timer()
@@ -61,6 +84,9 @@ void PublisherNode::on_timer()
   // publish
   if(use_unique_ptr_){
     auto msg = std::make_unique<geometry_msgs::msg::PolygonStamped>();
+
+    // RCLCPP_INFO(this->get_logger(), "msg size: %ld", sizeof(msg));
+
     msg->header.stamp = cur_time;
     msg->polygon = polygon_;
     if(enable_output_address_){

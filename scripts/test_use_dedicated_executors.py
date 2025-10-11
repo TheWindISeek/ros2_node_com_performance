@@ -20,14 +20,24 @@ def test_composed_nodes(params = {},debug = False):
     for p in node_processes:
         p.kill()
 
+# test single nodes
+def test_single_nodes(params = {},debug = False):
+    # launch
+    node_processes = launch_single_nodes(params=params)
+    cpu_percent,memory_percent = performace_test(node_processes,time_sec=10,enable_ouput=debug)
+    print("cpu:",cpu_percent,"memory:", memory_percent)
+    for p in node_processes:
+        p.kill()
+
 # parameters
 test_params={}
 test_params["enable_output_delay"]=False
 test_params["enable_output_address"]=False
 test_params["publisher_num"] = 1
-test_params["subscriber_num"] = 1
-test_params["rate"]= 100
-test_params["point_num"]= 10000
+test_params["subscriber_num"] = 10
+# 1000 / 10 = 100ms
+test_params["rate"]= 10
+test_params["point_num"]= 100
 
 killall()
 # case1
@@ -40,4 +50,9 @@ test_composed_nodes(test_params)
 # case3
 print("case 3: composed publisher and composed subscriber with multiple single-threaded-executor")
 test_params["use_dedicated_executors"]=True
+test_composed_nodes(test_params)
+# case 4
+print("case 4: all publisher and subscriber with a single-threaded-executor")
+# test_params["use_dedicated_executors"]=True
+# test_params["single_threaded_executor"]=True
 test_composed_nodes(test_params)
