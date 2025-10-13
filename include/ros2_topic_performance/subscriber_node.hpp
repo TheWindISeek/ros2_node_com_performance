@@ -24,7 +24,7 @@ namespace ros2_topic_performance
 class SubscriberNode : public rclcpp::Node
 {
 public:
-  SubscriberNode(rclcpp::NodeOptions options);
+  SubscriberNode(rclcpp::NodeOptions options, int topic_num=1);
 
 private:
   // parameters
@@ -36,6 +36,7 @@ private:
   double max_delay_us_{0};
   double avg_delay_us_{0};
   //
+  rclcpp::CallbackGroup::SharedPtr callback_group_;
   rclcpp::Subscription<geometry_msgs::msg::PolygonStamped>::SharedPtr subscription_;
 };
 

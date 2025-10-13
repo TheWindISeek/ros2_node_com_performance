@@ -31,19 +31,19 @@ def launch_standalone_nodes(pub_num,sub_num,params):
     for i in range(sub_num):
         params["name"] = "subscriber" + str(i)
         run_launch_cmd(launch_file="standalone_subscriber.launch.py", params=params)
-    time.sleep(1)
+    time.sleep(5)
     node_processes = get_process("standalone_publisher") + get_process("standalone_subscriber")
     return node_processes
 
 def launch_composed_nodes(params):
     run_launch_cmd(launch_file="composed_npub_nsub.launch.py", params=params)
-    time.sleep(1)
+    time.sleep(5)
     node_processes = get_process("composed_npub_nsub")
     return node_processes
 
 def launch_single_nodes(params):
     run_launch_cmd(launch_file="single_npub_nsub.launch.py", params=params)
-    time.sleep(1)
+    time.sleep(5)
     node_processes = get_process("single_npub_nsub")
     return node_processes
 

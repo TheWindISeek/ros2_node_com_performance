@@ -28,7 +28,7 @@ using namespace std::chrono_literals;
 namespace ros2_topic_performance{
 
 
-PublisherNode::PublisherNode(rclcpp::NodeOptions options)
+PublisherNode::PublisherNode(rclcpp::NodeOptions options, int topic_num)
 : Node("publisher", options), count_(0)
 {
   declare_parameter("rate", 1);
@@ -46,10 +46,20 @@ PublisherNode::PublisherNode(rclcpp::NodeOptions options)
     point.x = point.y = point.z = 0.001*i;
     polygon_.points.push_back(point);
   }
+
+  std::string topic_name = "topic" + std::to_string(topic_num);
+
+  // 创建独立的 Reentrant Callback Group，允许并行执行
+  callback_group_ = this->create_callback_group(
+    rclcpp::CallbackGroupType::Reentrant);
+
   // create publisher and timer
-  publisher_ = create_publisher<geometry_msgs::msg::PolygonStamped>("topic", 10);
+  publisher_ = create_publisher<geometry_msgs::msg::PolygonStamped>(topic_name, 10);
   auto period_ms = std::chrono::milliseconds(static_cast<int64_t>(1000.0 / rate_));
-  timer_ = create_wall_timer(period_ms, std::bind(&PublisherNode::on_timer, this));
+  timer_ = create_wall_timer(
+    period_ms, 
+    std::bind(&PublisherNode::on_timer, this),
+    callback_group_);
   
   // 打印消息大小信息（只在初始化时打印一次）
   geometry_msgs::msg::PolygonStamped sample_msg;
@@ -73,6 +83,7 @@ PublisherNode::PublisherNode(rclcpp::NodeOptions options)
   RCLCPP_INFO(this->get_logger(), 
               "  Bandwidth at %d Hz: %.2f KB/s (%.2f MB/s)",
               rate_, (total_size * rate_) / 1024.0, (total_size * rate_) / 1024.0 / 1024.0);
+  RCLCPP_INFO(this->get_logger(), "topic_name: %s", topic_name.c_str());
 }
 
 void PublisherNode::on_timer()

@@ -19,6 +19,9 @@
 #include "ros2_topic_performance/publisher_node.hpp"
 #include "ros2_topic_performance/subscriber_node.hpp"
 
+#include <iostream>
+#include <fstream>
+
 using namespace ros2_topic_performance;
 
 rclcpp::NodeOptions get_node_options(const std::string &name,bool use_intra_process_comms){
@@ -69,7 +72,8 @@ int main(int argc, char * argv[])
   bool use_dedicated_executors;
   int publisher_num,subscriber_num;
   auto tmp_node = std::make_shared<rclcpp::Node>("tmp_node");
-  tmp_node->declare_parameter("use_intra_process_comms", false);
+  tmp_node->declare_parameter("use_intra_process_comms", true);
+  //tmp_node->declare_parameter("use_intra_process_comms", false);
   tmp_node->declare_parameter("use_dedicated_executors", false);
   tmp_node->declare_parameter("publisher_num", 1);
   tmp_node->declare_parameter("subscriber_num", 1);
@@ -84,13 +88,21 @@ int main(int argc, char * argv[])
     subscriber_num = 1;
   }
   tmp_node.reset();
+
+  use_intra_process_comms = false;
+
+  std::ofstream file;
+  file = std::ofstream("composed" + std::to_string(publisher_num) + "pub_" + std::to_string(subscriber_num) + "sub_" + std::to_string(use_dedicated_executors) + ".txt", std::ios::app);
+  file << "use_intra_process_comms: " << use_intra_process_comms << ", use_dedicated_executors: " << use_dedicated_executors << std::endl;
+  file << "publisher_num: " << publisher_num << ", subscriber_num: " << subscriber_num << std::endl;
+  
   // create nodes
   std::vector<rclcpp::Node::SharedPtr> nodes;
   for(int i=0; i <publisher_num; i++){
     char name[20];
     sprintf(name,"publisher%d",i);
     auto options = get_node_options(name,use_intra_process_comms);
-    auto node = std::make_shared<PublisherNode>(options);
+    auto node = std::make_shared<PublisherNode>(options, i+1);
     nodes.push_back(node);
   }
   for(int i=0; i <subscriber_num; i++){
@@ -102,6 +114,7 @@ int main(int argc, char * argv[])
   }
   // spin
   multi_spin(nodes,use_dedicated_executors);
+  file.close();
   rclcpp::shutdown();
   return 0;
 }
