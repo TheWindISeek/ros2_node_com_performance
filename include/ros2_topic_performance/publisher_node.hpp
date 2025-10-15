@@ -24,7 +24,7 @@ namespace ros2_topic_performance
 class PublisherNode : public rclcpp::Node
 {
 public:
-  PublisherNode(rclcpp::NodeOptions options);
+  PublisherNode(rclcpp::NodeOptions options, int topic_num=1);
 private:
   void on_timer();
 private:
@@ -35,8 +35,10 @@ private:
   int rate_{1};
   // data
   size_t count_;
+  std::string topic_name_;
   geometry_msgs::msg::Polygon polygon_;
   //
+  rclcpp::CallbackGroup::SharedPtr callback_group_;
   rclcpp::Publisher<geometry_msgs::msg::PolygonStamped>::SharedPtr publisher_;
   rclcpp::TimerBase::SharedPtr timer_;
 };

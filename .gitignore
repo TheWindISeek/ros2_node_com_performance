@@ -2,4 +2,6 @@
 build/
 install/
 log/
-*.swp
+*.data
+*.svg
+*.report

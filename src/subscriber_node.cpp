@@ -24,18 +24,30 @@
 namespace ros2_topic_performance
 {
 
-SubscriberNode::SubscriberNode(rclcpp::NodeOptions options)
+SubscriberNode::SubscriberNode(rclcpp::NodeOptions options, int topic_num)
 : Node("subscriber", options)
 {
   declare_parameter("enable_output_address", false);
   declare_parameter("enable_output_delay", false);
   get_parameter("enable_output_address", enable_output_address_);
   get_parameter("enable_output_delay", enable_output_delay_);
+
+  // 创建独立的 Reentrant Callback Group，允许并行执行
+  callback_group_ = this->create_callback_group(
+    rclcpp::CallbackGroupType::Reentrant);
+
+  topic_name_ = "topic" + std::to_string(topic_num);
+  
+  // 创建 subscription 选项并指定 callback group
+  auto sub_options = rclcpp::SubscriptionOptions();
+  sub_options.callback_group = callback_group_;
   subscription_ = create_subscription<geometry_msgs::msg::PolygonStamped>(
-    "topic",
+    topic_name_,
     10,
     [this](geometry_msgs::msg::PolygonStamped::SharedPtr msg) {
-      //
+      this->count_++;
+      RCLCPP_INFO(this->get_logger(), "sub topic_name:%s, count: %d\n", this->topic_name_.c_str(), this->count_);
+	    //
       auto cur_time = this->now();
       if(enable_output_address_){
         RCLCPP_INFO(this->get_logger(), "Received message: '%8.5f', address: 0x%lx\n",
@@ -53,7 +65,8 @@ SubscriberNode::SubscriberNode(rclcpp::NodeOptions options)
             delay,avg_delay_us_,min_delay_us_,max_delay_us_);
         //min_delay_us_;
       }
-    });
+    },
+    sub_options);
 }
 
 }
