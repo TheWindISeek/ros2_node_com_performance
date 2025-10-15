@@ -36,17 +36,18 @@ SubscriberNode::SubscriberNode(rclcpp::NodeOptions options, int topic_num)
   callback_group_ = this->create_callback_group(
     rclcpp::CallbackGroupType::Reentrant);
 
-  std::string topic_name = "topic" + std::to_string(topic_num);
+  topic_name_ = "topic" + std::to_string(topic_num);
   
   // 创建 subscription 选项并指定 callback group
   auto sub_options = rclcpp::SubscriptionOptions();
   sub_options.callback_group = callback_group_;
-  
   subscription_ = create_subscription<geometry_msgs::msg::PolygonStamped>(
-    topic_name,
+    topic_name_,
     10,
     [this](geometry_msgs::msg::PolygonStamped::SharedPtr msg) {
-      //
+      this->count_++;
+      RCLCPP_INFO(this->get_logger(), "sub topic_name:%s, count: %d\n", this->topic_name_.c_str(), this->count_);
+	    //
       auto cur_time = this->now();
       if(enable_output_address_){
         RCLCPP_INFO(this->get_logger(), "Received message: '%8.5f', address: 0x%lx\n",

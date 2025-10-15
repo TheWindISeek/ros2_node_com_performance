@@ -35,6 +35,8 @@ private:
   double min_delay_us_{100000};
   double max_delay_us_{0};
   double avg_delay_us_{0};
+  std::string topic_name_;
+  int count_{0};
   //
   rclcpp::CallbackGroup::SharedPtr callback_group_;
   rclcpp::Subscription<geometry_msgs::msg::PolygonStamped>::SharedPtr subscription_;

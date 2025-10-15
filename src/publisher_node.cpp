@@ -47,14 +47,14 @@ PublisherNode::PublisherNode(rclcpp::NodeOptions options, int topic_num)
     polygon_.points.push_back(point);
   }
 
-  std::string topic_name = "topic" + std::to_string(topic_num);
+  this->topic_name_ = "topic" + std::to_string(topic_num);
 
   // 创建独立的 Reentrant Callback Group，允许并行执行
   callback_group_ = this->create_callback_group(
     rclcpp::CallbackGroupType::Reentrant);
 
   // create publisher and timer
-  publisher_ = create_publisher<geometry_msgs::msg::PolygonStamped>(topic_name, 10);
+  publisher_ = create_publisher<geometry_msgs::msg::PolygonStamped>(topic_name_, 10);
   auto period_ms = std::chrono::milliseconds(static_cast<int64_t>(1000.0 / rate_));
   timer_ = create_wall_timer(
     period_ms, 
@@ -83,13 +83,15 @@ PublisherNode::PublisherNode(rclcpp::NodeOptions options, int topic_num)
   RCLCPP_INFO(this->get_logger(), 
               "  Bandwidth at %d Hz: %.2f KB/s (%.2f MB/s)",
               rate_, (total_size * rate_) / 1024.0, (total_size * rate_) / 1024.0 / 1024.0);
-  RCLCPP_INFO(this->get_logger(), "topic_name: %s", topic_name.c_str());
+  RCLCPP_INFO(this->get_logger(), "topic_name: %s", topic_name_.c_str());
 }
 
 void PublisherNode::on_timer()
 {
+  auto start_time = this->now();
   // update data
   count_++;
+  // RCLCPP_INFO(this->get_logger(), "topic_name:%s, count: %ld\n", topic_name_.c_str(), count_);
   polygon_.points[0].x = 0.0001 * count_;
   auto cur_time = this->now();
   // publish
@@ -115,7 +117,10 @@ void PublisherNode::on_timer()
     }
     publisher_->publish(msg);
   }
-
+  auto end_time = this->now();
+  auto duration = end_time - start_time;
+  auto duration_ms = duration.nanoseconds() / 1000000.0;
+  RCLCPP_INFO(this->get_logger(), "topic_name:%s, count: %ld, on_timer duration: %f ms", topic_name_.c_str(), count_, duration_ms);
 }
 
 }

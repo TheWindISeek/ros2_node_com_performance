@@ -52,6 +52,18 @@ def performace_test(node_processes, time_sec = 5, enable_ouput = False):
     # do something
     cpu_sum = 0
     mem_sum = 0
+    user_time_start = 0
+    system_time_start = 0
+    
+    # 记录初始的用户态和系统态时间
+    for p in node_processes:
+        try:
+            cpu_times = p.cpu_times()
+            user_time_start += cpu_times.user
+            system_time_start += cpu_times.system
+        except:
+            pass
+    
     cnt = 0
     while(cnt<time_sec):
         cpu_percent = 0.0
@@ -67,4 +79,24 @@ def performace_test(node_processes, time_sec = 5, enable_ouput = False):
         mem_sum += memory_percent
         cpu_sum += cpu_percent
         cnt=cnt+1
-    return cpu_sum/cnt, mem_sum/cnt
+    
+    # 记录结束时的用户态和系统态时间
+    user_time_end = 0
+    system_time_end = 0
+    num_threads = 0
+    for p in node_processes:
+        try:
+            cpu_times = p.cpu_times()
+            user_time_end += cpu_times.user
+            system_time_end += cpu_times.system
+            # 获取线程数
+            num_threads += p.num_threads()
+        except:
+            pass
+    
+    # 计算时间差（秒）
+    user_time = user_time_end - user_time_start
+    system_time = system_time_end - system_time_start
+    total_time = user_time + system_time
+    
+    return cpu_sum/cnt, mem_sum/cnt, user_time, system_time, total_time, num_threads

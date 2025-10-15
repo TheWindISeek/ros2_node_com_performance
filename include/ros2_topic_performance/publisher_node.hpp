@@ -35,6 +35,7 @@ private:
   int rate_{1};
   // data
   size_t count_;
+  std::string topic_name_;
   geometry_msgs::msg::Polygon polygon_;
   //
   rclcpp::CallbackGroup::SharedPtr callback_group_;
